@@ -12,6 +12,12 @@
 - `review_state` 记录本轮采用状态。`SUSPENDED` 用于原件与使用条件无法核实的一普旧册，保留定位线索。`REFERENCE` 记录背景资料或馆藏线索。`READ` 表示有经读取可用于断言的文本，阅读范围仍以 `access_status` 为准。
 - 复核路径、获取渠道和跨区域比较条件见 [P1-J 研究记录](../docs/research/P1J_01_HISTORICAL_SETTLEMENT_NAMES.md)。
 
+## P1-K 中国传统村落名录
+
+- [p1k_batch_coverage.csv](p1k_batch_coverage.csv)一行对应一批正式公告。`*_rows_read` 记录实读行数，`*_hits` 为指定辖名命中行数，`input_sha256` 为读取版本的文件摘要。第五批的全国底本为公告转录，另核四个地级市馆方目录，详见 [P1-K 核查记录](../docs/research/P1K_01_PUBLIC_TRADITIONAL_VILLAGE_REGISTER.md)。
+- [p1k_register_entries.csv](p1k_register_entries.csv)记录四地入选条目和所取外部对照。`province_position` 为省内行序，第六批使用附件印行序号。`p1j_settlement_id` 有值表示地点与名形核心可跨材料对接，边界按条目注记。
+- [p1k_name_evidence.csv](p1k_name_evidence.csv)附录县志、馆方简介及广州民政材料，用于核对居民点、建制和别称。`HIGH` 对应可直接复核的版本文字或地望关系，`LOW` 用于出处明确而历时依据待核的词源解释。
+
 ## 字段原则
 一行/一对象可以是同名地名中的特定一地，不能按字符串合并所有地理实体。“朝阳（辽宁）”与“朝阳（北京）”分别有独立case_id；同名关系另用证据记录。
 

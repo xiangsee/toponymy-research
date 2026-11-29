@@ -24,6 +24,10 @@
 **单字古义 ≠ 整体地名词义。**  
 **名称相同 ≠ 地点相同。**
 
+## P1-K 国家传统村落名录四地对照（2026-11-29）
+
+[六批名录审查记录](docs/research/P1K_01_PUBLIC_TRADITIONAL_VILLAGE_REGISTER.md)附有[批次覆盖表](data/p1k_batch_coverage.csv)、[入选条目与对照](data/p1k_register_entries.csv)和[名称断言表](data/p1k_name_evidence.csv)。六批中浦城命中 7 条、番禺区 2 条，简阳、万全按刊载辖名均为零。浦城同一批名单可见建制村与自然村标签。
+
 ## P1-J 四地历史聚落地名（2026-11-29）
 
 [获取渠道、样本与审查记录](docs/research/P1J_01_HISTORICAL_SETTLEMENT_NAMES.md)附有[聚落表](data/p1j_settlements.csv)、[证据表](data/p1j_settlement_evidence.csv)和[来源表](data/p1j_sources.csv)。样本覆盖浦城、简阳、万全和历史番禺。四地一普旧册原件和许可无法核实，逐册悬置。

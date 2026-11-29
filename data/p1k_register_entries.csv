@@ -1,0 +1,14 @@
+record_id,batch,province,province_position,name_as_listed,settlement_name,region,role,p1j_settlement_id,source_url,source_locator,link_note
+PK-N01,1,广东省,1,广州市番禺区石楼镇大岭村,大岭村,PY,TARGET,PJ-PY-001,https://www.dmctv.cn/zcfgShow.aspx?id=13,广东省第1条,同镇、同名，和2025年广州市民政局专题相合。
+PK-N02,2,福建省,14,南平市浦城县水北街镇观前村,观前村,PC,TARGET,PJ-PC-009,https://www.dmctv.cn/zcfgShow.aspx?id=16,福建省第14条,县志用水北街乡，名录用水北街镇。县志分记上坊、中坊和下坊村委会。
+PK-N03,2,广东省,4,广州市番禺区沙湾镇沙湾北村,沙湾北村,PY,TARGET,PJ-PY-002,https://www.dmctv.cn/zcfgShow.aspx?id=16,广东省第4条,同名，2025年广州市民政局将同一批村落定位在沙湾街道西北部。
+PK-N04,5,福建省,117,南平市浦城县富岭镇山路村,山路村,PC,TARGET,PJ-PC-002,https://www.dmctv.cn/compat-api/directories-list?ProvinceCode=35&CityCode=07&pici=5,南平市返回第14条，公告转录福建省第117条,同镇、同名核心。县志并记山路自然村和包含多个自然村的山路村。
+PK-N05,5,福建省,118,南平市浦城县石陂镇徐墩村北岩井后村,北岩井后村,PC,TARGET,,https://www.dmctv.cn/compat-api/directories-list?ProvinceCode=35&CityCode=07&pici=5,南平市返回第15条，公告转录福建省第118条,县志和馆方均定位为徐墩村下辖自然村。县志另载渡头村的井后。
+PK-N06,5,福建省,119,南平市浦城县仙阳镇永建村,永建村,PC,TARGET,,https://www.dmctv.cn/compat-api/directories-list?ProvinceCode=35&CityCode=07&pici=5,南平市返回第16条，公告转录福建省第119条,名录名形与县志建制村标签相同。县志还列同名自然村。
+PK-N07,5,福建省,120,南平市浦城县古楼乡洋溪村,洋溪村,PC,TARGET,PJ-PC-005,https://www.dmctv.cn/compat-api/directories-list?ProvinceCode=35&CityCode=07&pici=5,南平市返回第17条，公告转录福建省第120条,同乡、同名核心。县志明确有同名驻地和较大的建制村。
+PK-N08,5,福建省,121,南平市浦城县古楼乡叶山村,叶山村,PC,TARGET,,https://www.dmctv.cn/compat-api/directories-list?ProvinceCode=35&CityCode=07&pici=5,南平市返回第18条，公告转录福建省第121条,县志载叶山建制村驻叶家山自然村。
+PK-N09,5,福建省,122,南平市浦城县官路乡毛处村上源头村,上源头村,PC,TARGET,,https://www.dmctv.cn/compat-api/directories-list?ProvinceCode=35&CityCode=07&pici=5,南平市返回第19条，公告转录福建省第122条,县志和馆方均定位为毛处村下辖自然村。
+PK-N10,1,福建省,6,三明市将乐县万全乡良地村,良地村,OUTSIDE,CONTROL,,https://www.dmctv.cn/zcfgShow.aspx?id=13,福建省第6条,万全在此为将乐县下属乡，供辨别河北万全县或区的误命中。
+PK-N11,3,江西省,13,赣州市瑞金市叶坪乡洋溪村,洋溪村,OUTSIDE,CONTROL,,https://www.dmctv.cn/zcfgShow.aspx?id=23,江西省第13条,与浦城洋溪村同名，省、市、乡不同。
+PK-N12,3,贵州省,64,铜仁市沿河土家族自治县板场乡洋溪村,洋溪村,OUTSIDE,CONTROL,,https://www.dmctv.cn/zcfgShow.aspx?id=23,贵州省第64条,与浦城洋溪村同名，省、市、乡不同。
+PK-N13,6,江苏省,9,江苏省无锡市宜兴市周铁镇洋溪村,洋溪村,OUTSIDE,CONTROL,,https://www.gov.cn/zhengce/zhengceku/2023-03/21/5747708/files/1ed987db407147f5a48414917a99d6b4.doc,江苏省第9条（原编号）,与浦城洋溪村同名，省、市、镇不同。

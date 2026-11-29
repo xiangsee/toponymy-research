@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -137,6 +138,72 @@ def validate_p1j():
     counts = Counter(site["region"] for site in sites.values())
     print(f"P1-J: {len(sites)} settlements/candidates ({dict(sorted(counts.items()))}), "
           f"{len(evidence)} evidence rows, {len(sources)} sources, {len(verified)} verified baseline entries")
+
+
+def validate_p1k():
+    coverage = rows_from("data/p1k_batch_coverage.csv")
+    entries = rows_from("data/p1k_register_entries.csv")
+    evidence = rows_from("data/p1k_name_evidence.csv")
+    for label, key, rows in (
+        ("coverage", "batch", coverage),
+        ("entries", "record_id", entries),
+        ("evidence", "evidence_id", evidence),
+    ):
+        if not rows or any(None in row or None in row.values() for row in rows):
+            raise ValueError(f"P1-K {label}: empty table or wrong field count")
+        required_unique(rows, key, f"P1-K {label}")
+
+    batches = {row["batch"]: row for row in coverage}
+    if set(batches) != {"1", "2", "3", "4", "5", "6"}:
+        raise ValueError("P1-K: expected six official editions")
+    sites = {row["settlement_id"]: row["region"] for row in rows_from("data/p1j_settlements.csv")}
+    regions = {"PC": "福建省", "JY": "四川省", "WQ": "河北省", "PY": "广东省"}
+    provinces = {"福建省": "fujian", "四川省": "sichuan", "河北省": "hebei", "广东省": "guangdong"}
+    positions = set()
+    target_counts = Counter()
+    for row in entries:
+        record = row["record_id"]
+        batch, region, province = (row[key] for key in ("batch", "region", "province"))
+        position = int(row["province_position"])
+        location = (batch, province, position)
+        if batch not in batches or position <= 0 or location in positions:
+            raise ValueError(f"{record}: invalid or duplicate place in the published list")
+        positions.add(location)
+        if province in provinces and position > int(batches[batch][f"{provinces[province]}_rows_read"]):
+            raise ValueError(f"{record}: row lies outside the province's list")
+        if row["role"] == "TARGET" and regions.get(region) == province:
+            target_counts[batch, region] += 1
+        elif row["role"] != "CONTROL" or region != "OUTSIDE":
+            raise ValueError(f"{record}: inconsistent region and role")
+        site = row["p1j_settlement_id"]
+        if site and sites.get(site) != region:
+            raise ValueError(f"{record}: unknown or out-of-region P1-J settlement")
+        if not row["source_url"].startswith("https://") or not all(
+            row[field] for field in ("name_as_listed", "settlement_name", "source_locator", "link_note")
+        ):
+            raise ValueError(f"{record}: missing name or provenance")
+
+    for batch, row in batches.items():
+        date.fromisoformat(row["edition_month"] + "-01")
+        date.fromisoformat(row["checked_on"])
+        if (not row["list_url"].startswith("https://")
+                or not re.fullmatch(r"[0-9a-f]{64}", row["input_sha256"])):
+            raise ValueError(f"P1-K batch {batch}: invalid input provenance")
+        province_total = sum(int(row[f"{province}_rows_read"]) for province in provinces.values())
+        if province_total > int(row["national_rows_read"]):
+            raise ValueError(f"P1-K batch {batch}: province totals exceed the national total")
+        for region in regions:
+            if int(row[f"{region.lower()}_hits"]) != target_counts[batch, region]:
+                raise ValueError(f"P1-K batch {batch}: published row count mismatch for {region}")
+
+    record_ids = {row["record_id"] for row in entries}
+    for row in evidence:
+        if (row["record_id"] not in record_ids or not row["source_url"].startswith("https://")
+                or row["confidence"] not in {"HIGH", "MEDIUM", "LOW"}
+                or not all(value.strip() for value in row.values())):
+            raise ValueError(f"{row['evidence_id']}: missing reference or evidence fields")
+    print(f"P1-K: {len(batches)} batches, {sum(target_counts.values())} target entries, "
+          f"{len(entries) - sum(target_counts.values())} comparison entries, {len(evidence)} evidence rows")
 
 
 def validate():
@@ -377,6 +444,7 @@ def validate():
         raise ValueError("Expected object schema")
 
     validate_p1j()
+    validate_p1k()
     print(f"OK: {len(case_ids)} cases, {len(source_ids)} sources, "
           f"{len(claim_ids)} claims, {len(witness_ids)} inscription witnesses, "
           f"{len(attestation_ids)} name attestations, "

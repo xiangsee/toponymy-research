@@ -1,0 +1,7 @@
+batch,edition_month,national_rows_read,fujian_rows_read,sichuan_rows_read,hebei_rows_read,guangdong_rows_read,pc_hits,jy_hits,wq_hits,py_hits,nansha_hits,east_chengdu_hits,input_kind,list_url,checked_on,input_sha256
+1,2012-12,646,48,20,32,40,0,0,0,1,0,0,OFFICIAL_HTML,https://www.dmctv.cn/zcfgShow.aspx?id=13,2026-11-29,db94eacfec928f440794eb178f744b6a59173a700135c33e52362b408cd10fa9
+2,2013-08,915,25,42,7,51,1,0,0,1,0,0,OFFICIAL_HTML,https://www.dmctv.cn/zcfgShow.aspx?id=16,2026-11-29,d2c16d9ffeaf36c9c134920920c794ff7730136f18e12b8b59f0f4e165b47c2c
+3,2014-11,994,52,22,18,35,0,0,0,0,0,0,OFFICIAL_HTML,https://www.dmctv.cn/zcfgShow.aspx?id=23,2026-11-29,b945723a7be5b4e8285feec3fdf51cc06891075c41226918ea2a1a2b8c932d0a
+4,2016-12,1598,104,141,88,34,0,0,0,0,0,0,OFFICIAL_HTML,https://www.dmctv.cn/zcfgShow.aspx?id=27,2026-11-29,c3d4cd99efbab2d9bf3b6b8b461553eeb72fcc0dd72d12e3b1ac25b350e680f0
+5,2019-06,2666,265,108,61,103,6,0,0,0,0,0,TRANSCRIPTION_CHECKED_AGAINST_OFFICIAL_CITY_LISTS,https://zh.wikisource.org/w/index.php?oldid=2265457&variant=zh-hans,2026-11-29,38e1f65e4fe7160157ccf17641992ebe5a50a8d6b944d572fe02feec56fa48ed
+6,2023-03,1336,58,63,70,29,0,0,0,0,0,0,OFFICIAL_ATTACHMENT,https://www.gov.cn/zhengce/zhengceku/2023-03/21/5747708/files/1ed987db407147f5a48414917a99d6b4.doc,2026-11-29,1740e93b1685c577144174f20759f145b9beac6b8aa932b6f05c2cb33852dc5d
