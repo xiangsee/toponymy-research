@@ -9,6 +9,7 @@
 - [p1j_settlements.csv](p1j_settlements.csv)为对象表，一行对应一个有具体位置的聚落或建制村候选。`PHYSICAL_SETTLEMENT` 指材料支持的居民点，`ADMIN_VILLAGE_PROXY` 指自然村对应关系待核的建制村。`frame_status` 记录是否已用目标一普材料逐条核验。
 - [p1j_settlement_evidence.csv](p1j_settlement_evidence.csv)为逐条证据表。`entity_scope` 描述当条断言所指实体。`event_time` 与来源出版日期分别存放，`time_basis` 表示时间来自文献语境、历时叙述、未知或冲突。`related_name` 与当条 `statement` 共同界定简称、别名、改名或旧建制名之间的关系。
 - [p1j_sources.csv](p1j_sources.csv)为来源表。`source_family` 用于识别同机构相关发布或同项工程文书，来源 ID 相异时仍可属同一来源群。`access_status`、`reuse_status` 分别记录可读范围和公开再使用条件。`PUBLIC_READ_NO_OPEN_LICENSE_FOUND` 表示已读公开发布，暂未发现适用的开放再许可。`REFERENCE_LINK` 用于书目、办事指南与校核资料。`UNCONFIRMED` 用于许可尚待核对的一普材料。
+- `review_state` 记录本轮采用状态。`SUSPENDED` 用于原件与使用条件无法核实的一普旧册，保留定位线索。`REFERENCE` 记录背景资料或馆藏线索。`READ` 表示有经读取可用于断言的文本，阅读范围仍以 `access_status` 为准。
 - 复核路径、获取渠道和跨区域比较条件见 [P1-J 研究记录](../docs/research/P1J_01_HISTORICAL_SETTLEMENT_NAMES.md)。
 
 ## 字段原则

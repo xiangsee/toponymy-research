@@ -54,6 +54,8 @@ def validate_p1j():
     for source_id, source in sources.items():
         if source["region"] not in regions | {"ALL"} or not source["url"].startswith("https://"):
             raise ValueError(f"{source_id}: invalid region or source URL")
+        if source["review_state"] not in {"READ", "REFERENCE", "SUSPENDED"}:
+            raise ValueError(f"{source_id}: invalid source review state")
         for field in ("title", "creator", "edition", "source_family", "source_role",
                       "access_status", "reuse_status", "source_locator"):
             if not source[field].strip():
@@ -94,7 +96,8 @@ def validate_p1j():
         source = sources.get(row["source_id"])
         if site is None or source is None:
             raise ValueError(f"{label}: unknown settlement or source")
-        if source["region"] not in {site["region"], "ALL"} or source["access_status"] not in readable:
+        if (source["region"] not in {site["region"], "ALL"}
+                or source["access_status"] not in readable or source["review_state"] != "READ"):
             raise ValueError(f"{label}: record requires accessible text for the correct region")
         for field in ("locator", "entity_scope", "name_form", "statement", "limitation"):
             if not row[field].strip():
