@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import csv
 import json
+from collections import Counter
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +33,107 @@ def source_refs(refs: str, known: set[str], label: str, line: int):
     for ref in (refs or "").split("|"):
         if ref.strip() and ref.strip() not in known:
             raise ValueError(f"{label} line {line}: unknown source {ref!r}")
+
+
+def validate_p1j():
+    regions = {"PC", "JY", "WQ", "PY"}
+    readable = {"SITE_READ", "SECTION_READ", "EXCERPT_READ", "FULL_TEXT_READ"}
+    files = {
+        "sources": ("source_id", rows_from("data/p1j_sources.csv")),
+        "settlements": ("settlement_id", rows_from("data/p1j_settlements.csv")),
+        "evidence": ("evidence_id", rows_from("data/p1j_settlement_evidence.csv")),
+    }
+    for label, (id_column, rows) in files.items():
+        required_unique(rows, id_column, f"P1-J {label}")
+        if not rows or any(None in row or None in row.values() for row in rows):
+            raise ValueError(f"P1-J {label}: empty table or wrong field count")
+
+    sources = {row["source_id"]: row for row in files["sources"][1]}
+    sites = {row["settlement_id"]: row for row in files["settlements"][1]}
+    evidence = files["evidence"][1]
+    for source_id, source in sources.items():
+        if source["region"] not in regions | {"ALL"} or not source["url"].startswith("https://"):
+            raise ValueError(f"{source_id}: invalid region or source URL")
+        for field in ("title", "creator", "edition", "source_family", "source_role",
+                      "access_status", "reuse_status", "source_locator"):
+            if not source[field].strip():
+                raise ValueError(f"{source_id}: missing {field}")
+        date.fromisoformat(source["checked_on"])
+
+    allowed_frames = {
+        "PHYSICAL_SETTLEMENT": {"FRAME_UNVERIFIED", "FRAME_VERIFIED"},
+        "ADMIN_VILLAGE_PROXY": {"UNIT_UNRESOLVED"},
+    }
+    site_keys = set()
+    for site_id, site in sites.items():
+        key = (site["region"], site["entity_type"], site["name"], site["place_as_observed"])
+        if key in site_keys or site["region"] not in regions:
+            raise ValueError(f"{site_id}: duplicate settlement key or invalid region")
+        site_keys.add(key)
+        if site["frame_status"] not in allowed_frames.get(site["entity_type"], set()):
+            raise ValueError(f"{site_id}: inconsistent unit and frame status")
+        for field in ("name", "place_as_observed", "place_reference_time", "selection_group", "scope_note"):
+            if not site[field].strip():
+                raise ValueError(f"{site_id}: missing {field}")
+
+    levels = {
+        "DIRECTLY_READ": {"HIGH", "MEDIUM"},
+        "RETROSPECTIVE": {"MEDIUM", "LOW"},
+        "TRADITION": {"LOW"},
+        "UNEXPLAINED": {"UNASSESSED"},
+        "DATE_CONFLICT": {"UNASSESSED"},
+    }
+    kinds = {"NAME_ATTESTATION", "HISTORICAL_USE", "ETYMOLOGY", "NAME_RELATION", "DATE_CONFLICT"}
+    attested = set()
+    explained_or_unknown = set()
+    target_attested = set()
+    evidence_keys = set()
+    for row in evidence:
+        label = row["evidence_id"]
+        site = sites.get(row["settlement_id"])
+        source = sources.get(row["source_id"])
+        if site is None or source is None:
+            raise ValueError(f"{label}: unknown settlement or source")
+        if source["region"] not in {site["region"], "ALL"} or source["access_status"] not in readable:
+            raise ValueError(f"{label}: record requires accessible text for the correct region")
+        for field in ("locator", "entity_scope", "name_form", "statement", "limitation"):
+            if not row[field].strip():
+                raise ValueError(f"{label}: missing {field}")
+        key = tuple(value for field, value in row.items() if field != "evidence_id")
+        if key in evidence_keys:
+            raise ValueError(f"{label}: duplicate evidence")
+        evidence_keys.add(key)
+        kind, status, basis = (row[field] for field in ("claim_kind", "claim_status", "time_basis"))
+        if kind not in kinds or (status == "UNEXPLAINED" and kind != "ETYMOLOGY"):
+            raise ValueError(f"{label}: invalid claim kind for this status")
+        if row["confidence"] not in levels.get(status, set()):
+            raise ValueError(f"{label}: confidence is inconsistent with evidence status")
+        if basis not in {"SOURCE_CONTEXT", "REPORTED_PERIOD", "UNKNOWN", "CONFLICT"} or (
+            (basis == "UNKNOWN") != (not row["event_time"].strip())
+        ):
+            raise ValueError(f"{label}: time and time basis are inconsistent")
+        conflict = kind == "DATE_CONFLICT"
+        if conflict != (status == "DATE_CONFLICT") or conflict != (basis == "CONFLICT"):
+            raise ValueError(f"{label}: conflicting dates must remain flagged")
+        if (kind == "NAME_RELATION") != bool(row["related_name"].strip()):
+            raise ValueError(f"{label}: a name relation requires both names")
+        site_id = row["settlement_id"]
+        if kind == "NAME_ATTESTATION" and status == "DIRECTLY_READ" and row["name_form"] == site["name"]:
+            attested.add(site_id)
+            if source["source_role"] == "TARGET_EDITION" and row["entity_scope"] == "SETTLEMENT":
+                target_attested.add(site_id)
+        if kind == "ETYMOLOGY" and row["entity_scope"] in {"SETTLEMENT", "ADMIN_VILLAGE"}:
+            explained_or_unknown.add(site_id)
+
+    if sites.keys() - (attested & explained_or_unknown):
+        raise ValueError("P1-J: each site needs a documented name and an etymology assessment")
+    verified = {sid for sid, site in sites.items() if site["frame_status"] == "FRAME_VERIFIED"}
+    if verified - target_attested:
+        raise ValueError("P1-J: a confirmed baseline requires a readable target record for the settlement")
+
+    counts = Counter(site["region"] for site in sites.values())
+    print(f"P1-J: {len(sites)} settlements/candidates ({dict(sorted(counts.items()))}), "
+          f"{len(evidence)} evidence rows, {len(sources)} sources, {len(verified)} verified baseline entries")
 
 
 def validate():
@@ -270,6 +373,7 @@ def validate():
     if schema.get("type") != "object":
         raise ValueError("Expected object schema")
 
+    validate_p1j()
     print(f"OK: {len(case_ids)} cases, {len(source_ids)} sources, "
           f"{len(claim_ids)} claims, {len(witness_ids)} inscription witnesses, "
           f"{len(attestation_ids)} name attestations, "
