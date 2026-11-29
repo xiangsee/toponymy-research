@@ -24,6 +24,10 @@
 **单字古义 ≠ 整体地名词义。**  
 **名称相同 ≠ 地点相同。**
 
+## P1-L 四地同时期居民点名录的可得性（2026-11-29）
+
+[名录和抽样核查](docs/research/P1L_01_RESIDENT_POINT_SAMPLE_FRAME.md)取得国家地名信息库 2018 年版四地各 2 条农村居民点，四地自然村完整分母待核。2023 年 6 月末两份公开存档核得 942 条村委会记录，已复算每地 8 条建制村样本。
+
 ## P1-K 国家传统村落名录四地对照（2026-11-29）
 
 [六批名录审查记录](docs/research/P1K_01_PUBLIC_TRADITIONAL_VILLAGE_REGISTER.md)附有[批次覆盖表](data/p1k_batch_coverage.csv)、[入选条目与对照](data/p1k_register_entries.csv)和[名称断言表](data/p1k_name_evidence.csv)。六批中浦城命中 7 条、番禺区 2 条，简阳、万全按刊载辖名均为零。浦城同一批名单可见建制村与自然村标签。

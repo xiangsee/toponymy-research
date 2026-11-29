@@ -18,6 +18,12 @@
 - [p1k_register_entries.csv](p1k_register_entries.csv)记录四地入选条目和所取外部对照。`province_position` 为省内行序，第六批使用附件印行序号。`p1j_settlement_id` 有值表示地点与名形核心可跨材料对接，边界按条目注记。
 - [p1k_name_evidence.csv](p1k_name_evidence.csv)附录县志、馆方简介及广州民政材料，用于核对居民点、建制和别称。`HIGH` 对应可直接复核的版本文字或地望关系，`LOW` 用于出处明确而历时依据待核的词源解释。
 
+## P1-L 四地抽样框核验
+
+- [p1l_frame_coverage.csv](p1l_frame_coverage.csv)为 2023 年 6 月末各县区层级计数，南沙是历史辖区对照。\`source_sha256\` 对应核查时的县区存档原始网页。
+- [p1l_village_committee_sample.csv](p1l_village_committee_sample.csv)为四地每地 8 条村委会抽样测试，保留两份存档的名形、完整统计代码、城乡码和抽取摘要。
+- [p1l_resident_point_checks.csv](p1l_resident_point_checks.csv)为国家地名信息库 2018 年版指定名称检索的实际核对记录，附响应中的地名代码、原辖区标签和查询链接。空辖区名保留原值。该表以四地同类居民点和同名对照检验资料可得性。见 [核查报告](../docs/research/P1L_01_RESIDENT_POINT_SAMPLE_FRAME.md)。
+
 ## 字段原则
 一行/一对象可以是同名地名中的特定一地，不能按字符串合并所有地理实体。“朝阳（辽宁）”与“朝阳（北京）”分别有独立case_id；同名关系另用证据记录。
 

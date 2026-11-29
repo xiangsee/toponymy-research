@@ -1,0 +1,6 @@
+region,county_code,county_name,reference_date,role,township_rows,all_village_level_rows,committee_village_rows,committee_community_rows,other_rows,committee_village_220_rows,entrusted_village_rows,source_url,source_sha256
+PC,350722,浦城县,2023-06-30,TARGET,19,308,286,20,2,257,,https://www.xzqh.org/show/china/2023/35/350722.html,2a9a6813bb221eb6770d02006428f0e0f0e49615540ff40b33f67d7e65906b0d
+JY,510185,简阳市,2023-06-30,TARGET,37,468,308,160,0,240,122,https://www.xzqh.org/show/china/2023/51/510185.html,fc484bc5cc3281d11c15f3f3c9a1e5e5dea368fcfa61595dc1dfede03f956350
+WQ,130708,万全区,2023-06-30,TARGET,13,189,171,18,0,130,,https://www.xzqh.org/show/china/2023/13/130708.html,dad50bcfe08c73ce5fbabe7ea8c5159eb591cf39761ed2ae853a24b3770c162e
+PY,440113,番禺区,2023-06-30,TARGET,16,276,177,98,1,33,,https://www.xzqh.org/show/china/2023/44/440113.html,a8f1d9c4ce222bf2cf2d8e6f021412aae4c7fee6f7a0bb6b81b6852597f4c5cf
+NS,440115,南沙区,2023-06-30,BOUNDARY_CONTROL,9,172,128,40,4,57,,https://www.xzqh.org/show/china/2023/44/440115.html,58550cfe46ff9f978e068dccf3eb2b757f46dd37d9756b1f47c86f202684c8e7

@@ -206,6 +206,65 @@ def validate_p1k():
           f"{len(entries) - sum(target_counts.values())} comparison entries, {len(evidence)} evidence rows")
 
 
+def validate_p1l():
+    coverage = rows_from("data/p1l_frame_coverage.csv")
+    sample = rows_from("data/p1l_village_committee_sample.csv")
+    points = rows_from("data/p1l_resident_point_checks.csv")
+    for label, key, rows in (
+        ("coverage", "region", coverage),
+        ("committee sample", "village_code", sample),
+        ("resident point checks", "place_code", points),
+    ):
+        if not rows or any(None in row or None in row.values() for row in rows):
+            raise ValueError(f"P1-L {label}: empty table or wrong field count")
+        required_unique(rows, key, f"P1-L {label}")
+    regions = {row["region"]: row for row in coverage}
+    targets = {"PC", "JY", "WQ", "PY"}
+    if set(regions) != targets | {"NS"}:
+        raise ValueError("P1-L: missing target region or geographic control")
+    for region, row in regions.items():
+        role = "TARGET" if region in targets else "BOUNDARY_CONTROL"
+        villages = int(row["committee_village_rows"])
+        others = int(row["committee_community_rows"]) + int(row["other_rows"])
+        if (row["role"] != role or row["reference_date"] != "2023-06-30"
+                or villages + others != int(row["all_village_level_rows"])
+                or not 0 <= int(row["committee_village_220_rows"]) <= villages
+                or not re.fullmatch(r"[0-9a-f]{64}", row["source_sha256"])):
+            raise ValueError(f"P1-L {region}: inconsistent coverage")
+
+    sample_counts = Counter()
+    for row in sample:
+        region, code = row["region"], row["village_code"]
+        sample_counts[region] += 1
+        if (region not in targets or row["county_code"] != regions[region]["county_code"]
+                or not re.fullmatch(r"\d{12}", code) or not code.startswith(row["county_code"])
+                or not 200 <= int(code[-3:]) <= 399
+                or int(row["draw_rank"]) != sample_counts[region]
+                or row["source_url"] != regions[region]["source_url"]
+                or not re.fullmatch(r"[0-9a-f]{64}", row["draw_sha256"])):
+            raise ValueError(f"P1-L {code}: sample requires a village committee with a reproducible locator")
+
+    point_counts = Counter()
+    required_unique(points, "evidence_id", "P1-L resident point evidence")
+    for row in points:
+        if (row["query_edition"] != "2018" or row["place_type_code"] != "22200"
+                or row["place_type"] != "农村居民点"
+                or not row["place_code"].startswith(row["source_county_code"])
+                or not row["query_url"].startswith("https://dmfw.mca.gov.cn/9095/stname/listPub?")
+                or not re.fullmatch(r"[0-9a-f]{64}", row["response_sha256"])
+                or row["initial_read"] != "SUCCESS"
+                or any(row[field] not in {"MATCH", "HTTP_500"} for field in
+                       ("repeat_query", "second_repeat_query"))):
+            raise ValueError(f"{row['evidence_id']}: expected a directly located rural resident point")
+        if row["role"] == "TARGET":
+            point_counts[row["region"]] += 1
+        elif row["role"] != "OUTSIDE_CONTROL":
+            raise ValueError(f"{row['evidence_id']}: invalid point role")
+    if sample_counts != {region: 8 for region in targets} or point_counts != {region: 2 for region in targets}:
+        raise ValueError("P1-L: inconsistent counts for the two samples")
+    print(f"P1-L: {len(sample)} committee sample rows, {sum(point_counts.values())} rural resident point checks")
+
+
 def validate():
     cases = rows_from("data/seed_cases.csv")
     sources = rows_from("data/source_registry.csv")
@@ -445,6 +504,7 @@ def validate():
 
     validate_p1j()
     validate_p1k()
+    validate_p1l()
     print(f"OK: {len(case_ids)} cases, {len(source_ids)} sources, "
           f"{len(claim_ids)} claims, {len(witness_ids)} inscription witnesses, "
           f"{len(attestation_ids)} name attestations, "
