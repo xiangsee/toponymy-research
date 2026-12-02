@@ -24,6 +24,12 @@
 - [p1l_village_committee_sample.csv](p1l_village_committee_sample.csv)为四地每地 8 条村委会抽样测试，保留两份存档的名形、完整统计代码、城乡码和抽取摘要。
 - [p1l_resident_point_checks.csv](p1l_resident_point_checks.csv)为国家地名信息库 2018 年版指定名称检索的实际核对记录，附响应中的地名代码、原辖区标签和查询链接。空辖区名保留原值。该表以四地同类居民点和同名对照检验资料可得性。见 [核查报告](../docs/research/P1L_01_RESIDENT_POINT_SAMPLE_FRAME.md)。
 
+## P1-M 四地样本跨期对接
+
+- [p1m_committee_matches.csv](p1m_committee_matches.csv)以 P1-L 的 32 条 2023 年村委会样本为索引，逐条回查 2018 和 2020 两期名册。旧期同码条目和县内同名候选都保留，候选各列以竖线分隔，顺序按代码排列。
+- [p1m_pucheng_gazette_witnesses.csv](p1m_pucheng_gazette_witnesses.csv)逐条定位《浦城县志》1994 年版所载驻地、并记名和下辖居民点数。自然村和农点各列。
+- [p1m_resident_committee_links.csv](p1m_resident_committee_links.csv)以 P1-L 的 8 条目标居民点为入口，对照三期统计名册。证据状态区分县志明载驻地、分层级载名、复合地名所示候选以及未命中。见 [P1-M 研究记录](../docs/research/P1M_01_HISTORICAL_NAME_CROSSWALK.md)。
+
 ## 字段原则
 一行/一对象可以是同名地名中的特定一地，不能按字符串合并所有地理实体。“朝阳（辽宁）”与“朝阳（北京）”分别有独立case_id；同名关系另用证据记录。
 

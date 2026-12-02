@@ -265,6 +265,74 @@ def validate_p1l():
     print(f"P1-L: {len(sample)} committee sample rows, {sum(point_counts.values())} rural resident point checks")
 
 
+def validate_p1m():
+    comparisons = rows_from("data/p1m_committee_matches.csv")
+    gazette = rows_from("data/p1m_pucheng_gazette_witnesses.csv")
+    links = rows_from("data/p1m_resident_committee_links.csv")
+    for label, rows in (("comparisons", comparisons), ("gazette", gazette), ("links", links)):
+        if not rows or any(None in row or None in row.values() for row in rows):
+            raise ValueError(f"P1-M {label}: empty table or wrong field count")
+
+    sample = {row["village_code"]: row for row in rows_from("data/p1l_village_committee_sample.csv")}
+    dates = {"2018-10-31", "2020-06-30"}
+    seen = set()
+    for row in comparisons:
+        code, date = row["village_code_2023"], row["older_reference_date"]
+        source = sample.get(code)
+        if (date not in dates or (code, date) in seen or source is None
+                or any(row[key] != source[key] for key in ("region", "draw_rank"))
+                or any(row[f"{key}_2023"] != source[key] for key in ("township", "short_name", "committee_label"))):
+            raise ValueError(f"P1-M {code} {date}: invalid or duplicate sample reference")
+        seen.add((code, date))
+        candidates, labels, towns = (
+            row[field].split("|") if row[field] else []
+            for field in ("older_name_candidates", "older_candidate_labels", "older_candidate_towns")
+        )
+        if (len(candidates) != len(labels) or len(candidates) != len(towns)
+                or candidates != sorted(set(candidates))
+                or any(not re.fullmatch(r"\d{12}", c) or not c.startswith(code[:6]) for c in candidates)):
+            raise ValueError(f"P1-M {code} {date}: inconsistent old name candidates")
+        at_code = bool(row["older_label_at_same_code"])
+        conditions = {
+            "SAME_CODE_NAME": at_code and code in candidates,
+            "UNIQUE_NAME_OTHER_CODE": len(candidates) == 1 and code not in candidates,
+            "MULTIPLE_NAME_CANDIDATES": len(candidates) > 1 and code not in candidates,
+            "SAME_CODE_OTHER_NAME": at_code and not candidates,
+            "NO_CANDIDATE": not at_code and not candidates,
+        }
+        if not conditions.get(row["outcome"]) or at_code != bool(row["older_town_at_same_code"]):
+            raise ValueError(f"P1-M {code} {date}: inconsistent comparison outcome")
+    if seen != {(code, date) for code in sample for date in dates}:
+        raise ValueError("P1-M: each current sample needs both earlier comparisons")
+
+    required_unique(gazette, "witness_id", "P1-M gazette witness")
+    gazette_codes = required_unique(gazette, "village_code_2023", "P1-M gazette sample")
+    if gazette_codes != {code for code, row in sample.items() if row["region"] == "PC"}:
+        raise ValueError("P1-M: each Pucheng sample needs a gazette reference")
+    for row in gazette:
+        if (row["anchor_name_2023"] != sample[row["village_code_2023"]]["short_name"]
+                or int(row["natural_village_count_as_listed"]) <= 0
+                or not row["source_url"].startswith("https://") or not row["source_locator"]):
+            raise ValueError(f"{row['witness_id']}: incomplete gazette reference")
+
+    point_source = {row["evidence_id"]: row for row in rows_from("data/p1l_resident_point_checks.csv")
+                    if row["role"] == "TARGET"}
+    required_unique(links, "link_id", "P1-M resident point link")
+    if required_unique(links, "p1l_evidence_id", "P1-M resident point reference") != point_source.keys():
+        raise ValueError("P1-M: each target rural resident point needs a committee check")
+    for row in links:
+        point = point_source[row["p1l_evidence_id"]]
+        absent = row["evidence_basis"] == "NO_EXACT_COMMITTEE_NAME"
+        codes = [row[f"committee_code_{year}"] for year in (2018, 2020, 2023)]
+        if (row["region"] != point["region"] or row["resident_place_code"] != point["place_code"]
+                or row["resident_name_2018_edition"] != point["name_as_returned"]
+                or (any(codes) if absent else any(not re.fullmatch(r"\d{12}", c) for c in codes))
+                or not row["source_url"].startswith("https://") or not row["source_locator"]):
+            raise ValueError(f"{row['link_id']}: incomplete resident-point provenance")
+    print(f"P1-M: {len(comparisons)} archival comparisons, {len(gazette)} gazette witnesses, "
+          f"{len(links)} resident-point links")
+
+
 def validate():
     cases = rows_from("data/seed_cases.csv")
     sources = rows_from("data/source_registry.csv")
@@ -505,6 +573,7 @@ def validate():
     validate_p1j()
     validate_p1k()
     validate_p1l()
+    validate_p1m()
     print(f"OK: {len(case_ids)} cases, {len(source_ids)} sources, "
           f"{len(claim_ids)} claims, {len(witness_ids)} inscription witnesses, "
           f"{len(attestation_ids)} name attestations, "
