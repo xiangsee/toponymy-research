@@ -1,0 +1,9 @@
+p1l_evidence_id,region,gazette_edition,gazette_place_code,gazette_name,exact_village_hamlet_nodes,exact_place_nodes,searched_variants,variant_place_nodes
+PL-R01,PC,2018,35072220122200000053,叶家山,,,叶山村,9311938750:village:叶山村
+PL-R02,PC,2018,35072220122200000069,洋溪,8237117217:village:洋溪,8237117217:village:洋溪,,
+PL-R03,JY,2018,51208121822200000031,干石山村周家湾,,,周家湾,
+PL-R04,JY,2018,51208121822200000027,干石山村胡家湾,,,胡家湾,
+PL-R05,WQ,2018,13072910222200000016,洗马林,,,洗马林村,5102654316:village:洗马林村
+PL-R06,WQ,2018,13072920222200000013,宣平堡,,,宣平堡村,5025991948:village:宣平堡村
+PL-R07,PY,2018,44011310622200000090,岳溪村,,,岳溪,
+PL-R08,PY,2018,44011310622200000065,茭塘新村,,,茭塘村|茭塘,8442108274:quarter:茭塘|9414358085:quarter:茭塘村

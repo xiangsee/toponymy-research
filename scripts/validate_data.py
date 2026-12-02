@@ -333,6 +333,56 @@ def validate_p1m():
           f"{len(links)} resident-point links")
 
 
+def validate_p1n():
+    coverage = rows_from("data/p1n_map_coverage.csv")
+    nodes = rows_from("data/p1n_map_rural_nodes.csv")
+    checks = rows_from("data/p1n_resident_point_checks.csv")
+    for label, key, rows in (("coverage", "region", coverage), ("nodes", "osm_node_id", nodes),
+                             ("checks", "p1l_evidence_id", checks)):
+        if not rows or any(None in row or None in row.values() for row in rows):
+            raise ValueError(f"P1-N {label}: empty table or wrong field count")
+        required_unique(rows, key, f"P1-N {label}")
+
+    statistical_codes = {row["region"]: row["county_code"] for row in rows_from("data/p1l_frame_coverage.csv")
+                         if row["role"] == "TARGET"}
+    snapshot = "2023-06-30T23:59:59Z"
+    counts = Counter((node["region"], node["place_tag"]) for node in nodes)
+    if {row["region"] for row in coverage} != statistical_codes.keys():
+        raise ValueError("P1-N: expected the four target regions")
+    for row in coverage:
+        region = row["region"]
+        if (row["snapshot_utc"] != snapshot or row["statistical_county_code"] != statistical_codes[region]
+                or not 0 <= int(row["inside_named_place_nodes"]) <= int(row["inside_place_nodes"])
+                <= int(row["bbox_place_nodes"])
+                or any(not 0 <= counts[region, tag] == int(row[f"named_{tag}_nodes"]) <= int(row[f"{tag}_nodes"])
+                       for tag in ("village", "hamlet"))
+                or any(not re.fullmatch(r"[0-9a-f]{64}", row[field])
+                       for field in ("boundary_elements_sha256", "node_elements_sha256"))):
+            raise ValueError(f"P1-N {region}: inconsistent snapshot or node counts")
+
+    for node in nodes:
+        if (node["region"] not in statistical_codes or node["snapshot_utc"] != snapshot
+                or node["place_tag"] not in {"village", "hamlet"} or not node["osm_node_id"].isdigit()
+                or not any(node[key] for key in ("name", "name_zh", "name_zh_hans"))):
+            raise ValueError(f"P1-N {node['osm_node_id']}: invalid named map node")
+
+    controls = {row["evidence_id"]: row for row in rows_from("data/p1l_resident_point_checks.csv")
+                if row["role"] == "TARGET"}
+    if {row["p1l_evidence_id"] for row in checks} != controls.keys():
+        raise ValueError("P1-N: expected one map check per P1-L control")
+    for row in checks:
+        control = controls[row["p1l_evidence_id"]]
+        expected_ids = {node["osm_node_id"] for node in nodes if node["region"] == row["region"]
+                        and row["gazette_name"] in (node["name"], node["name_zh"], node["name_zh_hans"])}
+        exact_rural = set(filter(None, row["exact_village_hamlet_nodes"].split("|")))
+        if ((row["region"], row["gazette_edition"], row["gazette_place_code"], row["gazette_name"])
+                != (control["region"], control["query_edition"], control["place_code"], control["name_as_returned"])
+                or {ref.split(":", 1)[0] for ref in exact_rural} != expected_ids
+                or not exact_rural.issubset(row["exact_place_nodes"].split("|"))):
+            raise ValueError(f"P1-N {row['p1l_evidence_id']}: inconsistent control or name match")
+    print(f"P1-N: {len(nodes)} named map nodes, {len(checks)} resident-point checks")
+
+
 def validate():
     cases = rows_from("data/seed_cases.csv")
     sources = rows_from("data/source_registry.csv")
@@ -574,6 +624,7 @@ def validate():
     validate_p1k()
     validate_p1l()
     validate_p1m()
+    validate_p1n()
     print(f"OK: {len(case_ids)} cases, {len(source_ids)} sources, "
           f"{len(claim_ids)} claims, {len(witness_ids)} inscription witnesses, "
           f"{len(attestation_ids)} name attestations, "
